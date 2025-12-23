@@ -242,7 +242,6 @@ async function initCart() {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
     td.colSpan = 5;
-    td.textContent = "Sepetiniz boş.";
     tr.appendChild(td);
     tbody.appendChild(tr);
     totalEl.textContent = "0 ₺";
