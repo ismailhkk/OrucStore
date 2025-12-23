@@ -393,3 +393,5 @@ async function initProductDetail() {
     await renderComments();
   });
 }
+
+
