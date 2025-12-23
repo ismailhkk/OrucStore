@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oruc Store | Ürün Ekle</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="add">
+
+<header class="site-header">
+  <div class="brand">
+    <button id="btnFly" class="icon-btn" type="button">☰</button>
+    <h1 class="logo">Oruc Store</h1>
+  </div>
+
+  <nav class="top-nav">
+    <a class="nav-link" href="index.html">Anasayfa</a>
+    <a class="nav-link" href="products.html">Ürünler</a>
+    <a class="nav-link" href="add-product.html">Ürün Ekle</a>
+    <a class="nav-link" href="cart.html">Sepet <span id="cartCount" class="cart-badge">0</span></a>
+    <a class="nav-link" href="contact.html">İletişim</a>
+  </nav>
+</header>
+
+<div id="flyOverlay" class="overlay"></div>
+<aside id="flyMenu" class="fly-menu">
+  <div class="fly-head">
+    <strong>Menü</strong>
+    <button id="btnFlyClose" class="icon-btn" type="button">✕</button>
+  </div>
+  <nav class="fly-nav">
+    <a href="index.html">Anasayfa</a>
+    <a href="products.html">Ürünler</a>
+    <a href="add-product.html">Ürün Ekle</a>
+    <a href="cart.html">Sepet</a>
+    <a href="contact.html">İletişim</a>
+  </nav>
+</aside>
+
+<main class="container">
+  <section class="form-container" aria-label="Ürün Ekle Formu">
+    <h2 class="form-title">Yeni Ürün Ekle</h2>
+    <form id="addProductForm">
+      <div class="form-group">
+        <label class="form-label" for="pName">Ürün Adı</label>
+        <input class="form-input" id="pName" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="pDesc">Açıklama</label>
+        <input class="form-input" id="pDesc" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="pPrice">Fiyat (₺)</label>
+        <input class="form-input" id="pPrice" type="number" min="1" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="pImageFile">Fotoğraf Yükle</label>
+        <input class="form-input" id="pImageFile" type="file" accept="image/*">
+      </div>
+      <button class="btn full" type="submit">Kaydet</button>
+    </form>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <small>© 2025 Oruc Store</small>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

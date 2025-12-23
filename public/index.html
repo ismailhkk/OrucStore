@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Oruc Store | Anasayfa</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="home">
+<header class="site-header">
+  <div class="brand">
+    <button id="btnFly" class="icon-btn" type="button" aria-label="Menü">☰</button>
+    <h1 class="logo">Oruc Store</h1>
+  </div>
+
+  <nav class="top-nav" aria-label="Üst Menü">
+    <a class="nav-link" href="index.html">Anasayfa</a>
+    <a class="nav-link" href="products.html">Ürünler</a>
+    <a class="nav-link" href="add-product.html">Ürün Ekle</a>
+    <a class="nav-link" href="cart.html">Sepet <span id="cartCount" class="cart-badge">0</span></a>
+    <a class="nav-link" href="contact.html">İletişim</a>
+  </nav>
+</header>
+
+<div id="flyOverlay" class="overlay" aria-hidden="true"></div>
+<aside id="flyMenu" class="fly-menu" aria-label="Fly Menü">
+  <div class="fly-head">
+    <strong>Menü</strong>
+    <button id="btnFlyClose" class="icon-btn" type="button" aria-label="Kapat">✕</button>
+  </div>
+  <nav class="fly-nav" aria-label="Yan Menü">
+    <a href="index.html">Anasayfa</a>
+    <a href="products.html">Ürünler</a>
+    <a href="add-product.html">Ürün Ekle</a>
+    <a href="cart.html">Sepet</a>
+    <a href="contact.html">İletişim</a>
+  </nav>
+</aside>
+
+<main class="container">
+  <section class="slider" aria-label="Öne Çıkan Ürünler">
+    <div class="slider-track" id="sliderTrack"></div>
+
+    <div class="slider-nav" aria-label="Slider Kontrolleri">
+      <button id="btnPrev" class="slider-btn" type="button" aria-label="Önceki">&#10094;</button>
+      <button id="btnNext" class="slider-btn" type="button" aria-label="Sonraki">&#10095;</button>
+    </div>
+
+    <template id="slideTpl">
+      <article class="slide">
+        <img class="slide-img" alt="">
+        <div class="slide-overlay">
+          <h3 class="slide-title"></h3>
+          <p class="slide-price"></p>
+        </div>
+      </article>
+    </template>
+  </section>
+
+  <section aria-label="Popüler Ürünler">
+    <header class="section-head">
+      <div>
+        <h2 class="section-title">Popüler Ürünler</h2>
+      </div>
+      <a class="btn ghost" href="products.html">Tümünü Gör</a>
+    </header>
+
+    <section id="homeGrid" class="grid" aria-label="Ürün Listesi"></section>
+
+    <template id="productCardTpl">
+      <article class="card">
+        <div class="card-img-wrap">
+          <img class="card-img" alt="">
+        </div>
+
+        <div class="card-body">
+          <h3 class="card-title"></h3>
+          <p class="card-desc"></p>
+
+          <div class="card-footer">
+            <span class="card-price"></span>
+            <div class="card-actions">
+              <button class="btn ghost js-add" type="button">Sepete Ekle</button>
+              <a class="btn ghost js-detail" href="product.html">Detay</a>
+            </div>
+          </div>
+        </div>
+      </article>
+    </template>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <small>© 2025 Oruc Store</small>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
