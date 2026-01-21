@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initActiveNav();
   startPage().catch(console.error);
 });
+
 // Fly Menü
 function initFlyMenu() {
   const btnFly = document.getElementById("btnFly");
@@ -59,7 +60,7 @@ async function refreshCartBadge() {
   }
 }
 
-/*Index Slıder Kontrolü */
+/* Index Slider Kontrolü */
 let sliderIndex = 0;
 let sliderTimer = null;
 
@@ -91,7 +92,8 @@ async function initHome() {
     sliderTimer = setInterval(() => moveSlide(sliderTrack, 1), 5000);
   }
 
-  if (homeGrid && cardTpl) renderCards(homeGrid, cardTpl, products.slice(0, 4));
+  // Anasayfada düzenleme butonlarını gösterme (false)
+  if (homeGrid && cardTpl) renderCards(homeGrid, cardTpl, products.slice(0, 4), false);
 }
 
 function renderSlider(track, tpl, items) {
@@ -128,7 +130,8 @@ function applySlide(track) {
   track.style.transform = `translateX(-${sliderIndex * 100}%)`;
 }
 
-function renderCards(container, tpl, items) {
+// isAdmin parametresi eklendi. True ise Düzenle/Sil butonları görünür.
+function renderCards(container, tpl, items, isAdmin = false) {
   container.innerHTML = "";
 
   if (!items.length) {
@@ -141,6 +144,7 @@ function renderCards(container, tpl, items) {
   items.forEach(p => {
     const node = tpl.content.cloneNode(true);
 
+    const card = node.querySelector(".product-card") || node.firstElementChild; // Kartın ana div'ini bul
     const img = node.querySelector(".card-img");
     const title = node.querySelector(".card-title");
     const desc = node.querySelector(".card-desc");
@@ -163,6 +167,58 @@ function renderCards(container, tpl, items) {
       alert("Sepete eklendi");
     });
 
+    // --- YÖNETİCİ BUTONLARI ---
+    if (isAdmin) {
+      const adminDiv = document.createElement("div");
+      adminDiv.style.marginTop = "10px";
+      adminDiv.style.display = "flex";
+      adminDiv.style.gap = "5px";
+
+      // Düzenle Butonu
+      const editBtn = document.createElement("a");
+      editBtn.href = `add-product.html?id=${p.id}`;
+      editBtn.className = "btn"; 
+      editBtn.style.backgroundColor = "#f39c12"; // Turuncu
+      editBtn.style.color = "#fff";
+      editBtn.style.padding = "5px 10px";
+      editBtn.style.textDecoration = "none";
+      editBtn.style.fontSize = "0.9rem";
+      editBtn.textContent = "Düzenle";
+
+      // Sil Butonu
+      const delBtn = document.createElement("button");
+      delBtn.className = "btn";
+      delBtn.style.backgroundColor = "#e74c3c"; // Kırmızı
+      delBtn.style.color = "#fff";
+      delBtn.style.padding = "5px 10px";
+      delBtn.style.border = "none";
+      delBtn.style.cursor = "pointer";
+      delBtn.style.fontSize = "0.9rem";
+      delBtn.textContent = "Sil";
+      
+      delBtn.onclick = async () => {
+        if (confirm(`${p.name} ürününü silmek istediğinize emin misiniz?`)) {
+          try {
+            await apiDeleteProduct(p.id);
+            alert("Ürün silindi.");
+            // Sayfayı yenilemeden arayüzden kaldırabiliriz veya sayfayı yenileyebiliriz.
+            // location.reload(); yerine kartı siliyoruz:
+            startPage(); 
+          } catch (err) {
+            console.error(err);
+            alert("Silinemedi!");
+          }
+        }
+      };
+
+      adminDiv.appendChild(editBtn);
+      adminDiv.appendChild(delBtn);
+      
+      // Kartın içine ekle (genellikle butonların olduğu yere veya altına)
+      card.appendChild(adminDiv);
+    }
+    // ---------------------------
+
     container.appendChild(node);
   });
 }
@@ -182,13 +238,45 @@ async function initProducts() {
     products = [];
   }
 
-  if (grid && tpl) renderCards(grid, tpl, products);
+  // Ürünler sayfasında butonları göster (isAdmin = true)
+  if (grid && tpl) renderCards(grid, tpl, products, true);
 }
 
-/*Ürün Ekle */
+/* Ürün Ekle / Güncelle */
 async function initAddProduct() {
   const form = document.getElementById("addProductForm");
   if (!form) return;
+
+  // URL'den ID kontrolü (Düzenleme modu mu?)
+  const urlParams = new URLSearchParams(window.location.search);
+  const editId = urlParams.get('id');
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const pageTitle = document.querySelector(".page-title") || document.querySelector("h1"); // Varsa başlığı değiştir
+
+  if (editId) {
+    // --- DÜZENLEME MODU ---
+    if (pageTitle) pageTitle.textContent = "Ürün Güncelle";
+    if (submitBtn) submitBtn.textContent = "Güncelle";
+
+    try {
+      const product = await apiGetProduct(editId);
+      
+      // Formu doldur
+      document.getElementById("pName").value = product.name;
+      document.getElementById("pDesc").value = product.description;
+      document.getElementById("pPrice").value = product.price;
+      
+      // Resim varsa URL inputuna koy (File inputu JS ile doldurulamaz)
+      if (product.image) {
+        const urlEl = document.getElementById("pImageUrl");
+        if(urlEl) urlEl.value = product.image;
+      }
+
+    } catch (err) {
+      console.error(err);
+      alert("Ürün bilgileri alınamadı.");
+    }
+  }
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -205,18 +293,37 @@ async function initAddProduct() {
       return;
     }
 
-    // Öncelik: file -> url -> placeholder
-    let image = "https://placehold.co/1200x700?text=Urun";
-
+    // Öncelik: file -> url -> (eğer edit modundaysak ve hiçbiri yoksa eski resim kalsın diye boş bırakabiliriz, ama API full update ise eski resmi bulmalıyız.)
+    // Basitlik adına: File seçilmediyse URL inputunu kullan.
+    let image = url; 
+    
     if (file) {
       image = await readFileAsDataURL(file);
-    } else if (url) {
-      image = url;
+    } else if (!image && !editId) {
+        // Yeni ürün ve resim yoksa placeholder
+        image = "https://placehold.co/1200x700?text=Urun";
     }
+    // Not: Edit modunda 'image' boş giderse, backend'de eski resmi korumak için 
+    // backend'in logic'i olması lazım veya burada eski resmi hidden inputtan almalıyız.
+    // Ancak backend update kodumuzda tüm alanları set ediyoruz. 
+    // Bu yüzden URL inputuna eski resim linkini koyduğumuz için (yukarıda init kısmında),
+    // kullanıcı değiştirmezse o URL geri gidecek.
 
-    await apiAddProduct({ name, description, price, image });
-    alert("Ürün eklendi.");
-    location.href = "products.html";
+    const payload = { name, description, price, image };
+
+    try {
+      if (editId) {
+        await apiUpdateProduct(editId, payload);
+        alert("Ürün güncellendi.");
+      } else {
+        await apiAddProduct(payload);
+        alert("Ürün eklendi.");
+      }
+      location.href = "products.html";
+    } catch (err) {
+      console.error(err);
+      alert("İşlem başarısız oldu.");
+    }
   });
 }
 
@@ -229,7 +336,7 @@ function readFileAsDataURL(file) {
   });
 }
 
-/* Sepet Sayfası  */
+/* Sepet Sayfası */
 async function initCart() {
   const tbody = document.getElementById("cartBody");
   const totalEl = document.getElementById("grandTotal");
@@ -393,5 +500,3 @@ async function initProductDetail() {
     await renderComments();
   });
 }
-
-

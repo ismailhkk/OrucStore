@@ -4,10 +4,9 @@ const db = require("./database");
 
 const app = express();
 
-// Base64 görseller için limit yükselttik
+
 app.use(express.json({ limit: "15mb" }));
 
-// Frontend
 app.use(express.static(path.join(__dirname, "..", "public")));
 
 /* ---------------- PRODUCTS ---------------- */
@@ -152,3 +151,52 @@ app.post("/api/comments/:productId", (req, res) => {
 });
 
 app.listen(3000, () => console.log("Server: http://localhost:3000"));
+
+// backend/server.js içerisine eklenecekler:
+
+// Tek bir ürünü ID ile getir (Güncelleme sayfasında verileri doldurmak için)
+app.get("/api/products/:id", (req, res) => {
+  const { id } = req.params;
+  db.get("SELECT * FROM products WHERE id = ?", [id], (err, row) => {
+    if (err) {
+      res.status(500).json({ error: err.message });
+      return;
+    }
+    if (!row) {
+      res.status(404).json({ error: "Ürün bulunamadı" });
+      return;
+    }
+    res.json(row);
+  });
+});
+
+// Ürünü Güncelle (PUT)
+app.put("/api/products/:id", (req, res) => {
+  const { id } = req.params;
+  const { name, price, description, image, stock } = req.body;
+  
+  // Not: Gelen veride resim (image) yoksa eski resmi korumak isteyebilirsiniz, 
+  // ancak basitlik adına burada tüm alanların güncellendiğini varsayıyoruz.
+  const sql = `UPDATE products SET name = ?, price = ?, description = ?, image = ?, stock = ? WHERE id = ?`;
+  const params = [name, price, description, image, stock, id];
+
+  db.run(sql, params, function (err) {
+    if (err) {
+      res.status(400).json({ error: err.message });
+      return;
+    }
+    res.json({ message: "Ürün güncellendi", changes: this.changes });
+  });
+});
+
+// Ürünü Sil (DELETE)
+app.delete("/api/products/:id", (req, res) => {
+  const { id } = req.params;
+  db.run("DELETE FROM products WHERE id = ?", id, function (err) {
+    if (err) {
+      res.status(400).json({ error: err.message });
+      return;
+    }
+    res.json({ message: "Ürün silindi", changes: this.changes });
+  });
+});

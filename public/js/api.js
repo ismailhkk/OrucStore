@@ -22,6 +22,28 @@ async function apiAddProduct(payload) {
   return r.json();
 }
 
+// --- YENİ EKLENENLER: GÜNCELLEME VE SİLME ---
+
+async function apiUpdateProduct(id, payload) {
+  const r = await fetch(`${API}/products/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  if (!r.ok) throw new Error("update product failed");
+  return r.json();
+}
+
+async function apiDeleteProduct(id) {
+  const r = await fetch(`${API}/products/${id}`, { 
+    method: "DELETE" 
+  });
+  if (!r.ok) throw new Error("delete product failed");
+  return r.json();
+}
+
+// ----------------------------------------------
+
 function getSessionId() {
   let sid = localStorage.getItem("orucstore_session");
   if (!sid) {
